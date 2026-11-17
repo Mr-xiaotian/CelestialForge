@@ -14,7 +14,7 @@ import (
 // ==== Pipeline Stages ====
 
 // harvestStatusMap 将 plot 的生命周期状态还原为 path -> hash 映射。
-func harvestStatusMap(plot *grow.Plot[string, string]) (map[string]string, error) {
+func harvestStatusMap(plot *grow.SinglePlot[string, string]) (map[string]string, error) {
 	records, err := plot.Harvest()
 	if err != nil {
 		return nil, err
@@ -23,19 +23,19 @@ func harvestStatusMap(plot *grow.Plot[string, string]) (map[string]string, error
 	resultMap := make(map[string]string, len(records))
 	for _, record := range records {
 		var path string
-		if err := json.Unmarshal([]byte(record.TaskJSON), &path); err != nil {
+		if err := json.Unmarshal([]byte(record.SeedJSON), &path); err != nil {
 			return nil, fmt.Errorf("解析任务路径失败: %w", err)
 		}
 
 		switch record.Status {
 		case "ripen":
 			var hash string
-			if err := json.Unmarshal([]byte(record.ResultJSON), &hash); err != nil {
+			if err := json.Unmarshal([]byte(record.FruitJSON), &hash); err != nil {
 				return nil, fmt.Errorf("解析任务结果失败: %w", err)
 			}
 			resultMap[path] = hash
 		case "wither":
-			return nil, fmt.Errorf("处理文件失败 %q: %s", path, record.ErrorMessage)
+			return nil, fmt.Errorf("处理文件失败 %q: %s", path, record.WitherMessage)
 		default:
 			return nil, fmt.Errorf("任务 %q 处于未完成状态: %s", path, record.Status)
 		}
@@ -65,9 +65,9 @@ func getSizeDuplicate(fileInfoMap FileInfoMap) []string {
 // getSnapshotDuplicate 用文件前 4KB 的快照哈希进一步过滤重复候选。
 func getSnapshotDuplicate(fileSizeDuplicates []string, numTends int) ([]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewPlot("SnapshotPlot", GetFileSnapshotSHA1, grow.WithTenders(numTends))
-	plot.AddObserver(grow.NewProgressBar("Snapshoting files"))
-	plot.Run(fileSizeDuplicates)
+	plot := grow.NewSinglePlot("SnapshotPlot", GetFileSnapshotSHA1, grow.WithTenders(numTends))
+	plot.AddWatcher(grow.NewPrintWatcher("Snapshoting files"))
+	plot.Run(fileSizeDuplicates, "INFO")
 
 	fileSnapshotByPath, err := harvestStatusMap(plot)
 	if err != nil {
@@ -94,9 +94,9 @@ func getSnapshotDuplicate(fileSizeDuplicates []string, numTends int) ([]string, 
 // getHashDuplicate 用完整文件哈希确认最终重复文件。
 func getHashDuplicate(fileSnapshotDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewPlot("HashPlot", GetFileSHA1, grow.WithTenders(numTends))
-	plot.AddObserver(grow.NewProgressBar("Hashing files"))
-	plot.Run(fileSnapshotDuplicates)
+	plot := grow.NewSinglePlot("HashPlot", GetFileSHA1, grow.WithTenders(numTends))
+	plot.AddWatcher(grow.NewPrintWatcher("Hashing files"))
+	plot.Run(fileSnapshotDuplicates, "INFO")
 
 	fileHashByPath, err := harvestStatusMap(plot)
 	if err != nil {
