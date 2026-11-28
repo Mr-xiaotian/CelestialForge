@@ -14,8 +14,14 @@ func debug_info() {
 	}
 }
 
-func debug_duplicate() {
-	identicalMap, _ := file.ScanDuplicateFile(`.`, 4)
+func debug_duplicate_snapshot() {
+	identicalMap, _ := file.ScanSnapshotDuplicateFile(`.`, 4)
+	identicalReport := file.DuplicateReport(identicalMap)
+	fmt.Println(identicalReport)
+}
+
+func debug_duplicate_hash() {
+	identicalMap, _ := file.ScanHashDuplicateFile(`.`, 4)
 	identicalReport := file.DuplicateReport(identicalMap)
 	fmt.Println(identicalReport)
 }
@@ -65,7 +71,8 @@ func debug_hash() {
 
 func main() {
 	// debug_info()
-	debug_duplicate()
+	debug_duplicate_hash()
+	// debug_duplicate_snapshot()
 	// debug_bytes()
 	// debug_size()
 	// debug_mtime()

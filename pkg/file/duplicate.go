@@ -63,7 +63,7 @@ func getSizeDuplicate(fileInfoMap FileInfoMap) []string {
 }
 
 // getSnapshotDuplicate 用文件前 4KB 的快照哈希进一步过滤重复候选。
-func getSnapshotDuplicate(fileSizeDuplicates []string, numTends int) ([]string, error) {
+func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
 	plot := grow.NewSinglePlot("SnapshotPlot", GetFileSnapshotSHA1, grow.WithTenders(numTends))
 	plot.AddWatcher(grow.NewPrintWatcher("Snapshoting files"))
@@ -80,12 +80,14 @@ func getSnapshotDuplicate(fileSizeDuplicates []string, numTends int) ([]string, 
 		fileSnapshotMap[snapshot] = append(fileSnapshotMap[snapshot], path)
 	}
 
-	var fileSnapshotDuplicates []string
-	for _, paths := range fileSnapshotMap {
+	var fileSnapshotDuplicates = map[FileInfo][]string{}
+	for hash, paths := range fileSnapshotMap {
 		if len(paths) > 1 {
-			for _, path := range paths {
-				fileSnapshotDuplicates = append(fileSnapshotDuplicates, path)
+			fileInfo := FileInfo{
+				Hash: hash,
+				Size: fileInfoMap[paths[0]].Size,
 			}
+			fileSnapshotDuplicates[fileInfo] = paths
 		}
 	}
 	return fileSnapshotDuplicates, nil
@@ -123,9 +125,9 @@ func getHashDuplicate(fileSnapshotDuplicates []string, fileInfoMap FileInfoMap, 
 
 // ==== Public API ====
 
-// ScanDuplicateFile 扫描目录下的重复文件。
-// 通过三级过滤（大小 -> 快照哈希 -> 完整哈希）逐步缩小候选集。
-func ScanDuplicateFile(path string, numTends int) (map[FileInfo][]string, error) {
+// ScanSnapshotDuplicateFile 扫描目录下的重复文件。
+// 通过二级过滤（大小 -> 快照哈希）逐步缩小候选集。
+func ScanSnapshotDuplicateFile(path string, numTends int) (map[FileInfo][]string, error) {
 	fileInfoMap, err := GetFilesInfoRecursive(path)
 	if err != nil {
 		return nil, err
@@ -134,13 +136,26 @@ func ScanDuplicateFile(path string, numTends int) (map[FileInfo][]string, error)
 	fileSizeDuplicates := getSizeDuplicate(fileInfoMap)
 
 	// 利用短hash(4KB)来进行二次判断
-	fileSnapshotDuplicates, err := getSnapshotDuplicate(fileSizeDuplicates, numTends)
+	fileSnapshotDuplicates, err := getSnapshotDuplicate(fileSizeDuplicates, fileInfoMap, numTends)
 	if err != nil {
 		return nil, err
 	}
 
-	// 利用hash来进行三次判断
-	fileHashDuplicates, err := getHashDuplicate(fileSnapshotDuplicates, fileInfoMap, numTends)
+	return fileSnapshotDuplicates, nil
+}
+
+// ScanHashDuplicateFile 扫描目录下的重复文件。
+// 通过二级过滤（大小 -> 完整哈希）逐步缩小候选集。
+func ScanHashDuplicateFile(path string, numTends int) (map[FileInfo][]string, error) {
+	fileInfoMap, err := GetFilesInfoRecursive(path)
+	if err != nil {
+		return nil, err
+	}
+	// 这里根据文件的大小来初步判断是否可能是重复文件
+	fileSizeDuplicates := getSizeDuplicate(fileInfoMap)
+
+	// 利用hash来进行二次判断
+	fileHashDuplicates, err := getHashDuplicate(fileSizeDuplicates, fileInfoMap, numTends)
 	if err != nil {
 		return nil, err
 	}

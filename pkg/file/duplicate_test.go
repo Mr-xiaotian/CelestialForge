@@ -8,11 +8,9 @@ import (
 	"github.com/Mr-xiaotian/CelestialForge/pkg/file"
 )
 
-func TestDuplicateReport(t *testing.T) {
-	duplicates, err := file.ScanDuplicateFile(filepath.Join("../../testdata", "duplicate"), 4)
-	if err != nil {
-		t.Fatalf("ScanDuplicateFile 失败: %v", err)
-	}
+// assertDuplicateReport 校验重复文件报告包含预期内容。
+func assertDuplicateReport(t *testing.T, duplicates map[file.FileInfo][]string) {
+	t.Helper()
 
 	report := file.DuplicateReport(duplicates)
 	if report == "" {
@@ -36,6 +34,24 @@ func TestDuplicateReport(t *testing.T) {
 	}
 
 	t.Logf("生成的报告:\n%s", report)
+}
+
+func TestScanSnapshotDuplicateFile(t *testing.T) {
+	duplicates, err := file.ScanSnapshotDuplicateFile(filepath.Join("../../testdata", "duplicate"), 4)
+	if err != nil {
+		t.Fatalf("ScanSnapshotDuplicateFile 失败: %v", err)
+	}
+
+	assertDuplicateReport(t, duplicates)
+}
+
+func TestScanHashDuplicateFile(t *testing.T) {
+	duplicates, err := file.ScanHashDuplicateFile(filepath.Join("../../testdata", "duplicate"), 4)
+	if err != nil {
+		t.Fatalf("ScanHashDuplicateFile 失败: %v", err)
+	}
+
+	assertDuplicateReport(t, duplicates)
 }
 
 func TestDuplicateReportEmpty(t *testing.T) {
