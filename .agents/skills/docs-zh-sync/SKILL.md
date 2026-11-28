@@ -1,3 +1,8 @@
+---
+name: docs-zh-sync
+description: "CelestialForge 专属的代码→中文文档同步配置。改动 pkg/、cmd/、bench/ 的 Go 源码后需要审计并更新 docs/zh-CN 镜像文档时使用；提供区域划分、Go 文档审计要点与收尾校验命令。"
+---
+
 # docs-zh-sync（CelestialForge 项目配置）
 
 > 本文件是通用框架 `~/.agents/skills/docs-zh-sync/SKILL.md` 的项目特化版本。

@@ -1,3 +1,8 @@
+---
+name: docs-i18n-sync
+description: "CelestialForge 专属的 docs/zh-CN → docs/en、docs/ja 翻译同步配置。zh-CN 文档更新后需要跟进英文/日文译文时使用；提供路径映射、术语表、委派策略与已知踩坑。"
+---
+
 # docs-i18n-sync（CelestialForge 项目配置）
 
 > 本文件是通用框架 `~/.agents/skills/docs-i18n-sync/SKILL.md` 的项目特化版本。
