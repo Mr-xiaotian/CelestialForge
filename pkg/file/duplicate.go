@@ -62,7 +62,8 @@ func getSizeDuplicate(fileInfoMap FileInfoMap) []string {
 	return fileSizeDuplicates
 }
 
-// getSnapshotDuplicate 用文件前 4KB 的快照哈希进一步过滤重复候选。
+// getSnapshotDuplicate 用 (文件大小, 前 4KB 快照哈希) 复合键进一步过滤重复候选。
+// 同时保留大小维度，确保同组文件大小一致，避免跨大小分组合并产生假阳性。
 func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
 	plot := grow.NewSinglePlot("SnapshotPlot", GetFileSnapshotSHA1, grow.WithTenders(numTends))
@@ -75,32 +76,33 @@ func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, 
 		return nil, err
 	}
 
-	// 收集结果
-	fileSnapshotMap := map[string][]string{}
+	// 收集结果：以 (大小, 快照哈希) 为键分组，避免仅按快照哈希分组时把大小不同的文件误并为重复。
+	type snapshotKey struct {
+		size units.HumanBytes
+		hash string
+	}
+	fileSnapshotMap := map[snapshotKey][]string{}
 	for path, snapshot := range fileSnapshotByPath {
-		fileSnapshotMap[snapshot] = append(fileSnapshotMap[snapshot], path)
+		key := snapshotKey{size: fileInfoMap[path].Size, hash: snapshot}
+		fileSnapshotMap[key] = append(fileSnapshotMap[key], path)
 	}
 
 	var fileSnapshotDuplicates = map[FileInfo][]string{}
-	for hash, paths := range fileSnapshotMap {
+	for key, paths := range fileSnapshotMap {
 		if len(paths) > 1 {
-			fileInfo := FileInfo{
-				Hash: hash,
-				Size: fileInfoMap[paths[0]].Size,
-			}
-			fileSnapshotDuplicates[fileInfo] = paths
+			fileSnapshotDuplicates[FileInfo{Hash: key.hash, Size: key.size}] = paths
 		}
 	}
 	return fileSnapshotDuplicates, nil
 }
 
 // getHashDuplicate 用完整文件哈希确认最终重复文件。
-func getHashDuplicate(fileSnapshotDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
+func getHashDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
 	plot := grow.NewSinglePlot("HashPlot", GetFileSHA1, grow.WithTenders(numTends))
 	progress := grow.NewProgress("Hashing files")
 	progress.AttachTo(plot)
-	plot.Run(fileSnapshotDuplicates, "INFO")
+	plot.Run(fileSizeDuplicates, "INFO")
 
 	fileHashByPath, err := harvestStatusMap(plot)
 	if err != nil {
