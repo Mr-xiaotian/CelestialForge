@@ -20,9 +20,9 @@ func main() {
 
 	switch *scanType {
 	case "snapshot":
-		identicalMap, err = file.ScanSnapshotDuplicateFile(*scanPath, *numTends)
+		identicalMap, err = file.ScanDuplicateFilesBySnapshot(*scanPath, *numTends)
 	case "hash":
-		identicalMap, err = file.ScanHashDuplicateFile(*scanPath, *numTends)
+		identicalMap, err = file.ScanDuplicateFilesByHash(*scanPath, *numTends)
 	default:
 		fmt.Println("Error `scan-type`, just allow `snapshot/hash`")
 		return

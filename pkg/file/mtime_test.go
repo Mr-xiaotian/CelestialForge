@@ -7,7 +7,7 @@ import (
 	"github.com/Mr-xiaotian/CelestialForge/pkg/file"
 )
 
-func TestGetFileMtime(t *testing.T) {
+func TestFileModTime(t *testing.T) {
 	tests := []struct {
 		name    string
 		path    string
@@ -22,18 +22,18 @@ func TestGetFileMtime(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			mtime, err := file.GetFileMtime(tt.path)
+			modTime, err := file.FileModTime(tt.path)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("GetFileMtime(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
+				t.Fatalf("FileModTime(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
 			}
 			if !tt.wantErr {
-				if mtime.IsZero() {
-					t.Error("GetFileMtime 返回了零值时间")
+				if modTime.IsZero() {
+					t.Error("FileModTime 返回了零值时间")
 				}
-				if mtime.After(time.Now()) {
-					t.Error("GetFileMtime 返回了未来的时间")
+				if modTime.After(time.Now()) {
+					t.Error("FileModTime 返回了未来的时间")
 				}
-				t.Logf("文件 %s 最后修改时间: %v", tt.path, mtime)
+				t.Logf("文件 %s 最后修改时间: %v", tt.path, modTime)
 			}
 		})
 	}

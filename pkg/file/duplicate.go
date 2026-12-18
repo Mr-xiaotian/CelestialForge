@@ -66,7 +66,7 @@ func getSizeDuplicate(fileInfoMap FileInfoMap) []string {
 // 同时保留大小维度，确保同组文件大小一致，避免跨大小分组合并产生假阳性。
 func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewSinglePlot("SnapshotPlot", GetFileSnapshotSHA1, grow.WithTenders(numTends))
+	plot := grow.NewSinglePlot("SnapshotPlot", HashFileSnapshotSHA1, grow.WithTenders(numTends))
 	progress := grow.NewProgress("Snapshoting files")
 	progress.AttachTo(plot)
 	plot.Run(fileSizeDuplicates, "INFO")
@@ -99,7 +99,7 @@ func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, 
 // getHashDuplicate 用完整文件哈希确认最终重复文件。
 func getHashDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewSinglePlot("HashPlot", GetFileSHA1, grow.WithTenders(numTends))
+	plot := grow.NewSinglePlot("HashPlot", HashFileSHA1, grow.WithTenders(numTends))
 	progress := grow.NewProgress("Hashing files")
 	progress.AttachTo(plot)
 	plot.Run(fileSizeDuplicates, "INFO")
@@ -129,10 +129,10 @@ func getHashDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numT
 
 // ==== Public API ====
 
-// ScanSnapshotDuplicateFile 扫描目录下的重复文件。
+// ScanDuplicateFilesBySnapshot 扫描目录下的重复文件。
 // 通过二级过滤（大小 -> 快照哈希）逐步缩小候选集。
-func ScanSnapshotDuplicateFile(path string, numTends int) (map[FileInfo][]string, error) {
-	fileInfoMap, err := GetFilesInfoRecursive(path)
+func ScanDuplicateFilesBySnapshot(path string, numTends int) (map[FileInfo][]string, error) {
+	fileInfoMap, err := WalkFileInfos(path)
 	if err != nil {
 		return nil, err
 	}
@@ -148,10 +148,10 @@ func ScanSnapshotDuplicateFile(path string, numTends int) (map[FileInfo][]string
 	return fileSnapshotDuplicates, nil
 }
 
-// ScanHashDuplicateFile 扫描目录下的重复文件。
+// ScanDuplicateFilesByHash 扫描目录下的重复文件。
 // 通过二级过滤（大小 -> 完整哈希）逐步缩小候选集。
-func ScanHashDuplicateFile(path string, numTends int) (map[FileInfo][]string, error) {
-	fileInfoMap, err := GetFilesInfoRecursive(path)
+func ScanDuplicateFilesByHash(path string, numTends int) (map[FileInfo][]string, error) {
+	fileInfoMap, err := WalkFileInfos(path)
 	if err != nil {
 		return nil, err
 	}

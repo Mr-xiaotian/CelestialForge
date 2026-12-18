@@ -36,19 +36,19 @@ func assertDuplicateReport(t *testing.T, duplicates map[file.FileInfo][]string) 
 	t.Logf("生成的报告:\n%s", report)
 }
 
-func TestScanSnapshotDuplicateFile(t *testing.T) {
-	duplicates, err := file.ScanSnapshotDuplicateFile(filepath.Join("../../testdata", "duplicate"), 4)
+func TestScanDuplicateFilesBySnapshot(t *testing.T) {
+	duplicates, err := file.ScanDuplicateFilesBySnapshot(filepath.Join("../../testdata", "duplicate"), 4)
 	if err != nil {
-		t.Fatalf("ScanSnapshotDuplicateFile 失败: %v", err)
+		t.Fatalf("ScanDuplicateFilesBySnapshot 失败: %v", err)
 	}
 
 	assertDuplicateReport(t, duplicates)
 }
 
-func TestScanHashDuplicateFile(t *testing.T) {
-	duplicates, err := file.ScanHashDuplicateFile(filepath.Join("../../testdata", "duplicate"), 4)
+func TestScanDuplicateFilesByHash(t *testing.T) {
+	duplicates, err := file.ScanDuplicateFilesByHash(filepath.Join("../../testdata", "duplicate"), 4)
 	if err != nil {
-		t.Fatalf("ScanHashDuplicateFile 失败: %v", err)
+		t.Fatalf("ScanDuplicateFilesByHash 失败: %v", err)
 	}
 
 	assertDuplicateReport(t, duplicates)

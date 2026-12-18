@@ -6,7 +6,7 @@ import (
 	"github.com/Mr-xiaotian/CelestialForge/pkg/file"
 )
 
-func TestGetFileSHA1(t *testing.T) {
+func TestHashFileSHA1(t *testing.T) {
 	tests := []struct {
 		name     string
 		path     string
@@ -22,12 +22,12 @@ func TestGetFileSHA1(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hash, err := file.GetFileSHA1(tt.path)
+			hash, err := file.HashFileSHA1(tt.path)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("GetFileSHA1(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
+				t.Fatalf("HashFileSHA1(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
 			}
 			if !tt.wantErr && hash != tt.wantHash {
-				t.Errorf("GetFileSHA1(%q) = %q, want %q", tt.path, hash, tt.wantHash)
+				t.Errorf("HashFileSHA1(%q) = %q, want %q", tt.path, hash, tt.wantHash)
 			}
 		})
 	}

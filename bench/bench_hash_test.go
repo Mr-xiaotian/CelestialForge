@@ -86,7 +86,7 @@ func BenchmarkFileHash(b *testing.B) {
 				b.ResetTimer()
 
 				for i := 0; i < b.N; i++ {
-					_, err := file.GetFileHash(filePath, ht.hashType)
+					_, err := file.HashFile(filePath, ht.hashType)
 					if err != nil {
 						b.Fatalf("哈希计算失败: %v", err)
 					}
@@ -128,7 +128,7 @@ func BenchmarkHashComparison(b *testing.B) {
 			b.SetBytes(10 << 20)
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				file.GetFileHash(filePath, ht.hashType)
+				file.HashFile(filePath, ht.hashType)
 			}
 		})
 	}

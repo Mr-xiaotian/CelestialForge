@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-// GetFileMtime 返回文件最后修改时间
-func GetFileMtime(path string) (time.Time, error) {
+// FileModTime 返回文件最后修改时间
+func FileModTime(path string) (time.Time, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("无法获取文件信息: %w", err)
@@ -22,8 +22,8 @@ func GetFileMtime(path string) (time.Time, error) {
 	return info.ModTime(), nil
 }
 
-// GetDirMtime 返回目录下所有文件的最后修改时间
-func GetDirMtime(path string) (time.Time, error) {
+// DirModTime 返回目录下所有文件的最后修改时间
+func DirModTime(path string) (time.Time, error) {
 	dirMtime := time.Time{}
 
 	err := filepath.WalkDir(path, func(path string, d fs.DirEntry, err error) error {

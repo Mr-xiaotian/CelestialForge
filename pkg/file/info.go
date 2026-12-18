@@ -3,16 +3,14 @@ package file
 import (
 	"fmt"
 	"io/fs"
-	"os"
 	"path/filepath"
 
 	"github.com/Mr-xiaotian/CelestialForge/pkg/units"
 )
 
-// GetFilesInfoRecursive 递归获取所有文件
-func GetFilesInfoRecursive(root string) (FileInfoMap, error) {
-	if _, err := os.Stat(root); err != nil && !os.IsExist(err) {
-		// 处理不存在的情况
+// WalkFileInfos 递归收集 root 下所有文件的大小和修改时间。
+func WalkFileInfos(root string) (FileInfoMap, error) {
+	if isExist, err := Exists(root); !isExist || err != nil {
 		return nil, fmt.Errorf("目录不存在: %w", err)
 	}
 
@@ -26,8 +24,8 @@ func GetFilesInfoRecursive(root string) (FileInfoMap, error) {
 		}
 		info, _ := d.Info()
 		files[path] = FileInfo{
-			Size:  units.NewHumanBytes(info.Size()),
-			Mtime: info.ModTime(),
+			Size:    units.NewHumanBytes(info.Size()),
+			ModTime: info.ModTime(),
 		} // 完整路径作为键，包含大小和修改时间
 		return nil
 	})

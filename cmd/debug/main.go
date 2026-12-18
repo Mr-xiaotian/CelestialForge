@@ -8,20 +8,20 @@ import (
 )
 
 func debug_info() {
-	files, _ := file.GetFilesInfoRecursive(`Q:\Project\CelestialForge\tests\testdata`)
+	files, _ := file.WalkFileInfos(`Q:\Project\CelestialForge\tests\testdata`)
 	for _, file := range files {
 		fmt.Println(file)
 	}
 }
 
 func debug_duplicate_snapshot() {
-	identicalMap, _ := file.ScanSnapshotDuplicateFile(`.`, 4)
+	identicalMap, _ := file.ScanDuplicateFilesBySnapshot(`.`, 4)
 	identicalReport := file.DuplicateReport(identicalMap)
 	fmt.Println(identicalReport)
 }
 
 func debug_duplicate_hash() {
-	identicalMap, _ := file.ScanHashDuplicateFile(`.`, 4)
+	identicalMap, _ := file.ScanDuplicateFilesByHash(`.`, 4)
 	identicalReport := file.DuplicateReport(identicalMap)
 	fmt.Println(identicalReport)
 }
@@ -40,29 +40,29 @@ func debug_bytes() {
 }
 
 func debug_size() {
-	dirSize, err := file.GetDirSize(`.`)
+	dirSize, err := file.DirSize(`.`)
 	if err != nil {
-		fmt.Printf("GetDirSize error: %v\n", err)
+		fmt.Printf("DirSize error: %v\n", err)
 		return
 	}
 	fmt.Printf("dirSize = %s\n", dirSize)
 }
 
 func debug_mtime() {
-	dirMtime, err := file.GetDirMtime(`.`)
+	dirModTime, err := file.DirModTime(`.`)
 	if err != nil {
-		fmt.Printf("GetDirMtime error: %v\n", err)
+		fmt.Printf("DirModTime error: %v\n", err)
 		return
 	}
-	fmt.Printf("dirMtime = %s\n", dirMtime)
+	fmt.Printf("dirModTime = %s\n", dirModTime)
 }
 
 func debug_hash() {
 	filePath := `.\temp\duplicate.txt`
-	md5, err := file.GetFileMD5(filePath)
-	snapshotMD5, err := file.GetFileSnapshotMD5(filePath)
+	md5, err := file.HashFileMD5(filePath)
+	snapshotMD5, err := file.HashFileSnapshotMD5(filePath)
 	if err != nil {
-		fmt.Printf("GetFileMD5 error: %v\n", err)
+		fmt.Printf("HashFileMD5 error: %v\n", err)
 		return
 	}
 	fmt.Printf("md5 = %s\n", md5)

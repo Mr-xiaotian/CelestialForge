@@ -6,7 +6,7 @@ import (
 	"github.com/Mr-xiaotian/CelestialForge/pkg/file"
 )
 
-func TestGetFileSize(t *testing.T) {
+func TestFileSize(t *testing.T) {
 	tests := []struct {
 		name     string
 		path     string
@@ -23,12 +23,12 @@ func TestGetFileSize(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			size, err := file.GetFileSize(tt.path)
+			size, err := file.FileSize(tt.path)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("GetFileSize(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
+				t.Fatalf("FileSize(%q) error = %v, wantErr %v", tt.path, err, tt.wantErr)
 			}
 			if !tt.wantErr && int64(size) != tt.wantSize {
-				t.Errorf("GetFileSize(%q) = %d, want %d", tt.path, size, tt.wantSize)
+				t.Errorf("FileSize(%q) = %d, want %d", tt.path, size, tt.wantSize)
 			}
 		})
 	}

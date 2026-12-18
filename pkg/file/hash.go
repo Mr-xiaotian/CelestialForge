@@ -49,8 +49,8 @@ func hashBytes(data []byte, hashType HashType) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// GetFileHash 计算文件哈希值
-func GetFileHash(path string, hashType HashType) (string, error) {
+// HashFile 计算文件哈希值
+func HashFile(path string, hashType HashType) (string, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return "", fmt.Errorf("打开文件失败: %w", err)
@@ -70,8 +70,8 @@ func GetFileHash(path string, hashType HashType) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// GetFileSnapshotHash 获取文件快照哈希值
-func GetFileSnapshotHash(path string, hashType HashType) (string, error) {
+// HashFileSnapshot 获取文件快照哈希值
+func HashFileSnapshot(path string, hashType HashType) (string, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return "", fmt.Errorf("open file failed: %w", err)
@@ -94,45 +94,45 @@ func GetFileSnapshotHash(path string, hashType HashType) (string, error) {
 
 // 便捷函数
 
-// GetFileMD5 获取文件 MD5
-func GetFileMD5(path string) (string, error) {
-	return GetFileHash(path, MD5)
+// HashFileMD5 获取文件 MD5
+func HashFileMD5(path string) (string, error) {
+	return HashFile(path, MD5)
 }
 
-// GetFileSHA1 获取文件 SHA1
-func GetFileSHA1(path string) (string, error) {
-	return GetFileHash(path, SHA1)
+// HashFileSHA1 获取文件 SHA1
+func HashFileSHA1(path string) (string, error) {
+	return HashFile(path, SHA1)
 }
 
-// GetFileSHA256 获取文件 SHA256
-func GetFileSHA256(path string) (string, error) {
-	return GetFileHash(path, SHA256)
+// HashFileSHA256 获取文件 SHA256
+func HashFileSHA256(path string) (string, error) {
+	return HashFile(path, SHA256)
 }
 
-// GetFileSnapshotMD5 获取文件快照 MD5
-func GetFileSnapshotMD5(path string) (string, error) {
-	return GetFileSnapshotHash(path, MD5)
+// HashFileSnapshotMD5 获取文件快照 MD5
+func HashFileSnapshotMD5(path string) (string, error) {
+	return HashFileSnapshot(path, MD5)
 }
 
-// GetFileSnapshotSHA1 获取文件快照 SHA1
-func GetFileSnapshotSHA1(path string) (string, error) {
-	return GetFileSnapshotHash(path, SHA1)
+// HashFileSnapshotSHA1 获取文件快照 SHA1
+func HashFileSnapshotSHA1(path string) (string, error) {
+	return HashFileSnapshot(path, SHA1)
 }
 
-// GetFileSnapshotSHA256 获取文件快照 SHA256
-func GetFileSnapshotSHA256(path string) (string, error) {
-	return GetFileSnapshotHash(path, SHA256)
+// HashFileSnapshotSHA256 获取文件快照 SHA256
+func HashFileSnapshotSHA256(path string) (string, error) {
+	return HashFileSnapshot(path, SHA256)
 }
 
 // ============ dir hash ============
 
-// GetDirHash 计算整个文件夹的哈希值（递归包含子文件）。
+// HashDir 计算整个文件夹的哈希值（递归包含子文件）。
 // 目录哈希由子节点哈希组合而来：每个子项编码为 "D:name:hash" 或 "F:name:hash"，
 // 按目录优先、名称排序后拼接计算哈希。
 //
 //   - excludeDirs: 要排除的目录名（不含路径）。
 //   - excludeExts: 要排除的文件扩展名（含点，例如 ".tmp"）。
-func GetDirHash(dirPath string, hashType HashType, excludeDirs, excludeExts []string) (string, error) {
+func HashDir(dirPath string, hashType HashType, excludeDirs, excludeExts []string) (string, error) {
 	excludeDirSet := make(map[string]struct{}, len(excludeDirs))
 	for _, d := range excludeDirs {
 		excludeDirSet[d] = struct{}{}
@@ -166,7 +166,7 @@ func computeDirHash(path string, hashType HashType, excludeDirs, excludeExts map
 		if _, ok := excludeExts[ext]; ok {
 			return "", nil
 		}
-		return GetFileHash(path, hashType)
+		return HashFile(path, hashType)
 	}
 
 	// --- 目录：递归计算子项哈希 ---
@@ -210,17 +210,17 @@ func computeDirHash(path string, hashType HashType, excludeDirs, excludeExts map
 
 // ============ 目录哈希便捷函数 ============
 
-// GetDirMD5 获取目录 MD5
-func GetDirMD5(dirPath string, excludeDirs, excludeExts []string) (string, error) {
-	return GetDirHash(dirPath, MD5, excludeDirs, excludeExts)
+// HashDirMD5 获取目录 MD5
+func HashDirMD5(dirPath string, excludeDirs, excludeExts []string) (string, error) {
+	return HashDir(dirPath, MD5, excludeDirs, excludeExts)
 }
 
-// GetDirSHA1 获取目录 SHA1
-func GetDirSHA1(dirPath string, excludeDirs, excludeExts []string) (string, error) {
-	return GetDirHash(dirPath, SHA1, excludeDirs, excludeExts)
+// HashDirSHA1 获取目录 SHA1
+func HashDirSHA1(dirPath string, excludeDirs, excludeExts []string) (string, error) {
+	return HashDir(dirPath, SHA1, excludeDirs, excludeExts)
 }
 
-// GetDirSHA256 获取目录 SHA256
-func GetDirSHA256(dirPath string, excludeDirs, excludeExts []string) (string, error) {
-	return GetDirHash(dirPath, SHA256, excludeDirs, excludeExts)
+// HashDirSHA256 获取目录 SHA256
+func HashDirSHA256(dirPath string, excludeDirs, excludeExts []string) (string, error) {
+	return HashDir(dirPath, SHA256, excludeDirs, excludeExts)
 }
