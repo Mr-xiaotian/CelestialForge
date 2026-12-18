@@ -59,14 +59,14 @@ func debug_mtime() {
 
 func debug_hash() {
 	filePath := `.\temp\duplicate.txt`
-	md5, err := file.HashFileMD5(filePath)
-	snapshotMD5, err := file.HashFileSnapshotMD5(filePath)
+	hash, err := file.HashFile(filePath)
+	snapshotHash, err := file.HashFileSnapshot(filePath)
 	if err != nil {
-		fmt.Printf("HashFileMD5 error: %v\n", err)
+		fmt.Printf("HashFile error: %v\n", err)
 		return
 	}
-	fmt.Printf("md5 = %s\n", md5)
-	fmt.Printf("snapshotMD5 = %s\n", snapshotMD5)
+	fmt.Printf("hash = %s\n", hash)
+	fmt.Printf("snapshotHash = %s\n", snapshotHash)
 }
 
 func main() {

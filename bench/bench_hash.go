@@ -21,16 +21,6 @@ var fileSizes = []struct {
 	{"100MB", 100 << 20},
 }
 
-// 哈希算法列表
-var hashTypes = []struct {
-	name     string
-	hashType file.HashType
-}{
-	{"MD5", file.MD5},
-	{"SHA1", file.SHA1},
-	{"SHA256", file.SHA256},
-}
-
 // generateTempFile 生成指定大小的临时文件，填充随机数据
 func generateTempFile(dir string, size int64) (string, error) {
 	f, err := os.CreateTemp(dir, "benchfile-*")
@@ -76,27 +66,25 @@ func BenchmarkFileHash(b *testing.B) {
 	}
 
 	for _, fs := range fileSizes {
-		for _, ht := range hashTypes {
-			benchName := fmt.Sprintf("%s/%s", fs.name, ht.name)
-			filePath := testFiles[fs.name]
+		benchName := fmt.Sprintf("SHA256/%s", fs.name)
+		filePath := testFiles[fs.name]
 
-			b.Run(benchName, func(b *testing.B) {
-				info, _ := os.Stat(filePath)
-				b.SetBytes(info.Size())
-				b.ResetTimer()
+		b.Run(benchName, func(b *testing.B) {
+			info, _ := os.Stat(filePath)
+			b.SetBytes(info.Size())
+			b.ResetTimer()
 
-				for i := 0; i < b.N; i++ {
-					_, err := file.HashFile(filePath, ht.hashType)
-					if err != nil {
-						b.Fatalf("哈希计算失败: %v", err)
-					}
+			for i := 0; i < b.N; i++ {
+				_, err := file.HashFile(filePath)
+				if err != nil {
+					b.Fatalf("哈希计算失败: %v", err)
 				}
-			})
-		}
+			}
+		})
 	}
 }
 
-// BenchmarkHashComparison 以表格形式对比同一文件大小下不同算法的性能
+// BenchmarkHashComparison 对比同一文件上完整哈希与快照哈希的性能
 func BenchmarkHashComparison(b *testing.B) {
 	tmpDir, err := os.MkdirTemp("", "bench-hash-cmp-*")
 	if err != nil {
@@ -123,12 +111,24 @@ func BenchmarkHashComparison(b *testing.B) {
 	}
 	f.Close()
 
-	for _, ht := range hashTypes {
-		b.Run(ht.name, func(b *testing.B) {
-			b.SetBytes(10 << 20)
+	cases := []struct {
+		name     string
+		size     int64
+		hashFunc func(string) (string, error)
+	}{
+		{"HashFile", 10 << 20, file.HashFile},
+		{"HashFileSnapshot", 4096, file.HashFileSnapshot},
+	}
+
+	for _, c := range cases {
+		b.Run(c.name, func(b *testing.B) {
+			b.SetBytes(c.size)
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				file.HashFile(filePath, ht.hashType)
+				_, err := c.hashFunc(filePath)
+				if err != nil {
+					b.Fatalf("哈希计算失败: %v", err)
+				}
 			}
 		})
 	}

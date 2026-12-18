@@ -66,7 +66,7 @@ func getSizeDuplicate(fileInfoMap FileInfoMap) []string {
 // 同时保留大小维度，确保同组文件大小一致，避免跨大小分组合并产生假阳性。
 func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewSinglePlot("SnapshotPlot", HashFileSnapshotSHA1, grow.WithTenders(numTends))
+	plot := grow.NewSinglePlot("SnapshotPlot", HashFileSnapshot, grow.WithTenders(numTends))
 	progress := grow.NewProgress("Snapshoting files")
 	progress.AttachTo(plot)
 	plot.Run(fileSizeDuplicates, "INFO")
@@ -99,7 +99,7 @@ func getSnapshotDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, 
 // getHashDuplicate 用完整文件哈希确认最终重复文件。
 func getHashDuplicate(fileSizeDuplicates []string, fileInfoMap FileInfoMap, numTends int) (map[FileInfo][]string, error) {
 	// 并行计算文件hash
-	plot := grow.NewSinglePlot("HashPlot", HashFileSHA1, grow.WithTenders(numTends))
+	plot := grow.NewSinglePlot("HashPlot", HashFile, grow.WithTenders(numTends))
 	progress := grow.NewProgress("Hashing files")
 	progress.AttachTo(plot)
 	plot.Run(fileSizeDuplicates, "INFO")
