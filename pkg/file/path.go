@@ -17,3 +17,16 @@ func Exists(path string) (bool, error) {
 	}
 	return false, err // 其他错误（如权限不足）
 }
+
+// IsDir 判断路径是否为目录（跟随符号链接）。
+// 路径不存在返回 (false, nil)，其他错误原样返回。
+func IsDir(path string) (bool, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return false, nil // 路径不存在
+		}
+		return false, err // 其他错误（权限等）
+	}
+	return info.IsDir(), nil
+}
